@@ -3,6 +3,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The Sync skills workflow starts this on its PR branch, because a PR opened
+  # by a workflow doesn't start the pull_request checks.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,7 +24,8 @@ jobs:
           node-version: '22'
       - name: Check
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          # A manual or sync-started run has no PR, so it compares with main.
+          BASE_SHA: ${{ github.event.pull_request.base.sha || (github.event_name == 'workflow_dispatch' && 'origin/main') || '' }}
         run: |
           if [ -n "$BASE_SHA" ]; then
             node scripts/sync-skills.mjs --check --base "$BASE_SHA"

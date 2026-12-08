@@ -30,6 +30,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write  # starts the plugin checks on the PR branch
 
 concurrency:
   group: sync-skills
@@ -56,7 +57,7 @@ jobs:
           cat "$RUNNER_TEMP/body.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the result
         if: steps.sync.outputs.changed == 'true'
-        # A PR opened by this workflow doesn't start the PR checks, so run them here.
+        # Don't open a PR for a sync that fails the plugin checks.
         run: node scripts/sync-skills.mjs --check --base HEAD
       - name: Open or update the PR
         if: steps.sync.outputs.changed == 'true'
@@ -67,7 +68,7 @@ jobs:
           title="Sync skills and bump plugin to v${VERSION}"
           {
             echo
-            echo "Opened by the [Sync skills workflow](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}), which ran \`scripts/sync-skills.mjs --check\` on this content. The PR checks don't start by themselves on a PR opened by a workflow: close and reopen the PR to run them here."
+            echo "Opened by the [Sync skills workflow](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}), which also starts the plugin checks on this branch each time it updates it."
             echo
             echo "The \`${BRANCH}\` branch is overwritten whenever the skills change again, so don't push other commits to it."
             echo
@@ -94,4 +95,10 @@ jobs:
             gh pr create --base main --head "$BRANCH" --title "$title" --body-file "$RUNNER_TEMP/body.md"
           elif [ "$pushed" = true ]; then
             gh pr edit "$number" --title "$title" --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+          # A PR opened by this workflow doesn't start the PR checks, so start them on the branch.
+          # The results attach to the commit and show on the PR.
+          if [ "$pushed" = true ]; then
+            gh workflow run ci.yml --ref "$BRANCH"
           fi
