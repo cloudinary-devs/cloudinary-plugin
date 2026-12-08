@@ -6,7 +6,9 @@
  *   node scripts/sync-skills.mjs --ref <commit|branch>   sync to that skills commit
  *   node scripts/sync-skills.mjs --check [--base <ref>]  verify (CI)
  *
- * Sync, for every lock entry with "source": "skills-repo":
+ * Sync first adds a lock entry for every skill in the skills repo whose
+ * frontmatter sets metadata.plugin: true. Then, for every lock entry with
+ * "source": "skills-repo":
  *   - copies the skill directory at the target commit
  *   - rewrites install_source=skillspack to install_source=plugin in every file
  *   - derives the plugin version-check block from the npx block in SKILL.md
@@ -14,7 +16,8 @@
  *     template to maintain
  *   - updates the lock entry (path, version, commit, tree)
  *   - bumps the plugin version in all three manifests when anything changed
- * skills.lock.json is the allowlist: skills that aren't in it are never added.
+ * skills.lock.json records what was synced. A skill stays synced until its
+ * lock entry is removed by hand, whether or not it is still flagged.
  * A sync to the commit the lock already records for every synced skill does
  * nothing.
  *
@@ -114,6 +117,12 @@ function skillVersion(skillMd) {
     return /^[ \t]+version:[ \t]*['"]?([^'"\n]+?)['"]?[ \t]*$/m.exec(fm)?.[1] ?? '';
 }
 
+/** True when the leading frontmatter of a SKILL.md sets metadata.plugin: true. */
+function pluginFlag(skillMd) {
+    const fm = /^---\n([\s\S]*?)\n---\n/.exec(skillMd)?.[1] ?? '';
+    return /^[ \t]+plugin:[ \t]*['"]?true['"]?[ \t]*$/m.test(fm);
+}
+
 function manifestVersion(text, label) {
     const m = /"version":\s*"([^"]+)"/.exec(text);
     if (!m) throw new Error(`${label}: no "version" field`);
@@ -172,10 +181,14 @@ class SkillsRepo {
         return path.posix.dirname(hit[0]);
     }
 
-    /** Names of every skill at that commit. */
-    names(commit) {
+    /** Every skill at that commit: name, directory, and whether it is flagged for the plugin. */
+    skills(commit) {
         return git(['ls-tree', '-r', '--name-only', commit, '--', 'skills'], { cwd: this.dir })
-            .split('\n').filter(p => p.endsWith('/SKILL.md')).map(p => path.posix.basename(path.posix.dirname(p)));
+            .split('\n').filter(p => p.endsWith('/SKILL.md')).map(p => ({
+                name: path.posix.basename(path.posix.dirname(p)),
+                dir: path.posix.dirname(p),
+                flagged: pluginFlag(git(['show', `${commit}:${p}`], { cwd: this.dir }) + '\n'),
+            }));
     }
 
     /** Relative path -> Buffer for every file of a skill directory at that commit. */
@@ -252,6 +265,15 @@ function sync(args) {
     const repo = new SkillsRepo(lock.skillsRepo, args.skillsDir);
     try {
         const target = repo.resolve(args.ref);
+        const upstream = repo.skills(target);
+        // A flagged skill with no lock entry is new: add it after the last synced entry.
+        for (const s of upstream.filter(s => s.flagged).sort((a, b) => a.name.localeCompare(b.name))) {
+            const existing = lock.skills.find(e => e.name === s.name);
+            if (existing?.source === 'plugin-local') throw new Error(`${s.name}: flagged metadata.plugin: true in ${lock.skillsRepo}, but skills.lock.json has a plugin-local skill with that name. Rename one of them.`);
+            if (existing) continue;
+            const at = lock.skills.findLastIndex(e => e.source === 'skills-repo') + 1;
+            lock.skills.splice(at, 0, { name: s.name, source: 'skills-repo', path: s.dir, version: '' });
+        }
         const synced = lock.skills.filter(s => s.source === 'skills-repo');
         // The lock already records this commit for every synced skill, so there's nothing to release.
         if (synced.length && synced.every(s => s.commit === target)) {
@@ -297,7 +319,8 @@ function sync(args) {
         }
 
         const tracked = new Set(lock.skills.map(s => s.name));
-        const untracked = repo.names(target).filter(n => !tracked.has(n)).sort();
+        const untracked = upstream.filter(s => !tracked.has(s.name)).map(s => s.name).sort();
+        const unflagged = synced.filter(e => upstream.some(s => s.name === e.name && !s.flagged)).map(e => e.name).sort();
         const anyChange = rows.some(r => r.changed);
 
         let pluginVersion = manifestVersion(readFileSync(path.join(ROOT, MANIFESTS[0]), 'utf8'), MANIFESTS[0]);
@@ -322,7 +345,8 @@ function sync(args) {
         } else {
             lines.push(`No synced skill changed at ${lock.skillsRepo}@${target.slice(0, 8)}.`);
         }
-        if (untracked.length) lines.push('', `Not in \`skills.lock.json\`, so not synced: ${untracked.join(', ')}.`);
+        if (untracked.length) lines.push('', `Not flagged \`metadata.plugin: true\`, so not synced: ${untracked.join(', ')}.`);
+        if (unflagged.length) lines.push('', `Synced, but not flagged \`metadata.plugin: true\` in the skills repo: ${unflagged.join(', ')}. To stop syncing one, remove it from \`skills.lock.json\` and delete its directory.`);
         console.log(lines.join('\n'));
         if (args.summary) writeFileSync(args.summary, lines.join('\n') + '\n');
         if (process.env.GITHUB_OUTPUT) {
