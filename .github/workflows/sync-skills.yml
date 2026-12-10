@@ -58,7 +58,8 @@ jobs:
       - name: Check the result
         if: steps.sync.outputs.changed == 'true'
         # Don't open a PR for a sync that fails the plugin checks.
-        run: node scripts/sync-skills.mjs --check --base HEAD
+        # The version bump is checked against main by the checks started below.
+        run: node scripts/sync-skills.mjs --check
       - name: Open or update the PR
         if: steps.sync.outputs.changed == 'true'
         env:
