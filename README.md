@@ -21,12 +21,15 @@ Six Cloudinary MCP servers are pre-configured:
 
 ### Skills
 
-Three skills are included to give the agent deep Cloudinary knowledge:
+Six skills are included to give the agent deep Cloudinary knowledge:
 
 | Skill | Directory | Description |
 |---|---|---|
 | **cloudinary-docs** | `skills/cloudinary-docs/` | Answers Cloudinary questions by fetching live documentation from `cloudinary.com/documentation/llms.txt`, ensuring accurate and up-to-date responses with real code examples. |
 | **cloudinary-transformations** | `skills/cloudinary-transformations/` | Creates and debugs Cloudinary transformation URLs from natural language. Covers resize/crop, generative AI effects, video transformations, overlays, named transformations, and cost optimization — with a built-in validation checklist and debugging guide. |
+| **cloudinary-upload** | `skills/cloudinary-upload/` | Reference for uploading assets to Cloudinary — signed and unsigned uploads, upload presets, transformations on upload, naming and folders, large files, remote uploads, signature generation, and debugging upload failures. |
+| **cloudinary-video** | `skills/cloudinary-video/` | Guides building video experiences with the Cloudinary Video Player — adaptive vs. progressive delivery, plus generating captions, chapters, and titles for video. |
+| **cloudinary-storefront** | `skills/cloudinary-storefront/` | End-to-end recipe for storefront and e-commerce product pages — product listing pages with fast, consistent thumbnails, and product detail pages with images, video, 360 spin sets, and 3D models in the Product Gallery widget, including a script to preview the widget on an existing store page. |
 | **claimable-cloud** | `skills/claimable-cloud/` | Provisions a working Cloudinary cloud with a single command and no signup (a Claimable Cloud) when no credentials are available — claimable by email within 24 hours to keep as a permanent free account. |
 
 ## Getting Started
