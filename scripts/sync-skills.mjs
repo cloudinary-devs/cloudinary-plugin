@@ -55,7 +55,8 @@ const NPX_SOURCE = 'install_source=skillspack';
 const PLUGIN_SOURCE = 'install_source=plugin';
 const BLOCK_START_RE = /^<!-- version-check:start[^\n]*-->$/m;
 const BLOCK_END = '<!-- version-check:end -->';
-const PLUGIN_BLOCK_START = '<!-- version-check:start (derived from templates/version-check.md in cloudinary-devs/skills by scripts/sync-skills.mjs, never edit it here) -->';
+// A bare marker: agents read it on every load, so it carries no note for maintainers.
+const PLUGIN_BLOCK_START = '<!-- version-check:start -->';
 const NPX_NOTICE_RE = /^- Newer: [^\n]*npx skills update[^\n]*$/gm;
 const PLUGIN_NOTICE = "- Newer: tell the user in one line that a newer version of this skill is available, and that they can get it by updating the Cloudinary plugin from their agent's plugin manager (in Claude Code, run `/plugin`). This skill came with the Cloudinary plugin, so don't suggest `npx skills` commands, and don't run the update yourself.";
 
