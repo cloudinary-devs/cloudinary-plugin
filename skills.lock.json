@@ -13,9 +13,9 @@
       "name": "cloudinary-transformations",
       "source": "skills-repo",
       "path": "skills/platform/cloudinary-transformations",
-      "version": "1.1.2",
-      "commit": "e6b5b1734eaf22c1b85cd73b33d182eec0161c10",
-      "tree": "669ba93218b253621b3edbfeb69b9042c2eabf86"
+      "version": "1.2.0",
+      "commit": "1a55cb9aa6bfae0ad8c28bdc35c03c39473fffc1",
+      "tree": "6a98c174413d766fe01d94d0dbf0d3747701915f"
     },
     {
       "name": "cloudinary-upload",
