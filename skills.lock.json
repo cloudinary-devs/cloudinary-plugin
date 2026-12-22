@@ -13,33 +13,33 @@
       "name": "cloudinary-transformations",
       "source": "skills-repo",
       "path": "skills/platform/cloudinary-transformations",
-      "version": "1.1.2",
-      "commit": "e6b5b1734eaf22c1b85cd73b33d182eec0161c10",
-      "tree": "669ba93218b253621b3edbfeb69b9042c2eabf86"
+      "version": "1.2.0",
+      "commit": "a16b282bb859e2cec7194d1dc05238b12bf8af55",
+      "tree": "6a98c174413d766fe01d94d0dbf0d3747701915f"
     },
     {
       "name": "cloudinary-upload",
       "source": "skills-repo",
       "path": "skills/platform/cloudinary-upload",
-      "version": "1.0.2",
-      "commit": "e6b5b1734eaf22c1b85cd73b33d182eec0161c10",
-      "tree": "30ade2c30d266865489bad8ae877ec817cff8305"
+      "version": "1.0.3",
+      "commit": "a16b282bb859e2cec7194d1dc05238b12bf8af55",
+      "tree": "861e5aa2c6cbb1d3ea6f6a2a23dc8cc84575ea24"
     },
     {
       "name": "cloudinary-video",
       "source": "skills-repo",
       "path": "skills/platform/cloudinary-video",
-      "version": "1.0.2",
-      "commit": "e6b5b1734eaf22c1b85cd73b33d182eec0161c10",
-      "tree": "04bfd0089bd6ea5a31b936385fc626a5c7904dfe"
+      "version": "1.0.3",
+      "commit": "a16b282bb859e2cec7194d1dc05238b12bf8af55",
+      "tree": "953a34b84c413c1031322af40802b4771f689f38"
     },
     {
       "name": "cloudinary-storefront",
       "source": "skills-repo",
       "path": "skills/use-cases/cloudinary-storefront",
-      "version": "1.0.0",
-      "commit": "e6b5b1734eaf22c1b85cd73b33d182eec0161c10",
-      "tree": "14999da8c52cb7106bba900564d0657c90d3fddb"
+      "version": "1.0.1",
+      "commit": "a16b282bb859e2cec7194d1dc05238b12bf8af55",
+      "tree": "bee370d3143bae586b596c4c051176939d682250"
     },
     {
       "name": "claimable-cloud",
